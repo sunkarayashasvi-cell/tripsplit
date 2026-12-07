@@ -1,145 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TripSplit — Collaborative Multi-Stop Trip & Expense Settler</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root { --bg: #0f172a; --surface: #1e293b; --surface-2: #0b1220; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --accent-2: #22c55e; --danger: #ef4444; --border: rgba(148,163,184,0.18); --radius: 14px; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 48px; }
-    header { position: sticky; top: 0; z-index: 20; background: rgba(15,23,42,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand { font-weight: 700; font-size: 1.15rem; } .brand span { color: var(--accent); }
-    .pill { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px 2px; scrollbar-width: none; }
-    .tab-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
-    .tab-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
-    main { max-width: 920px; margin: 0 auto; padding: 14px 16px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
-    .card h3 { margin: 0 0 10px; font-size: 1.02rem; }
-    .row { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 640px) { .row.two { grid-template-columns: 1fr 1fr; } .row.three { grid-template-columns: repeat(3, 1fr); } }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-    input, select { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; }
-    button { background: var(--accent); color: #062033; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
-    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    button.danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
-    button.small { padding: 6px 10px; font-size: 0.78rem; }
-    .avatar-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
-    .avatar-card { min-width: 112px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; cursor: pointer; flex-shrink: 0; }
-    .avatar-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .avatar-emoji { font-size: 1.6rem; }
-    .muted { color: var(--muted); font-size: 0.82rem; }
-    .list-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(148,163,184,0.15); }
-    .pos { color: var(--accent-2); font-weight: 700; } .neg { color: #f87171; font-weight: 700; }
-    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #0284c7; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; z-index: 50; display: none; }
-    .receipt-box { border: 1px dashed rgba(56,189,248,0.45); background: #091324; border-radius: 12px; padding: 12px; margin-top: 10px; }
-    .bar-wrap { margin-bottom: 8px; } .bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 4px; } .bar-fill { height: 100%; background: var(--accent); }
-    .checkbox-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    .chip-check { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 6px 10px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
-    .chip-check input { width: auto; margin: 0; }
-    .hidden { display: none; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TripSplit</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header>
-    <div class="header-top">
-      <div class="brand">Trip<span>Split</span></div>
-      <div class="flex-between">
-        <span class="pill" id="syncStatus">Connecting...</span>
-        <button class="secondary small" onclick="refreshAll()">Sync</button>
-      </div>
-    </div>
-    <div class="tabs" id="navTabs">
-      <button class="tab-btn active" data-tab="overview">Trip & Avatars</button>
-      <button class="tab-btn" data-tab="route">Multi-Stop Route</button>
-      <button class="tab-btn" data-tab="expenses">Expenses & Quick Split</button>
-      <button class="tab-btn" data-tab="settle">Balances & Settle</button>
-    </div>
+    <h1>🧳 TripSplit</h1>
+    <span id="status">Connecting...</span>
+    <button data-act="refresh">⟳</button>
   </header>
-  <main>
-    <div class="card">
-      <div class="row two">
-        <div><label>Active Trip</label><select id="tripSelector" onchange="switchTrip(this.value)"></select></div>
-        <div><label>New Trip Quick Create</label><div class="flex-between"><input id="newTripName" placeholder="e.g. Goa Getaway" /><button class="small" onclick="createTrip()">Create</button></div></div>
-      </div>
-      <div class="row three" style="margin-top:10px;">
-        <div><label>Origin</label><input id="newTripOrigin" placeholder="Mumbai" /></div>
-        <div><label>Destination</label><input id="newTripDest" placeholder="Goa" /></div>
-        <div><label>Currency</label><input id="newTripCurrency" value="INR" /></div>
-      </div>
-      <div class="flex-between" style="margin-top:10px;">
-        <span class="muted" id="tripMetaText"></span>
-        <button class="secondary small" id="toggleTripStatusBtn" onclick="toggleTripStatus()">Close / Reopen Trip</button>
-      </div>
-    </div>
-    <section id="tab-overview" class="tab-panel">
-      <div class="card"><h3>Member Avatar Dashboard (Tap to View Receipts & Cash Entry)</h3><div class="avatar-strip" id="avatarStrip"></div><div id="memberProfileDrawer" class="receipt-box hidden"></div></div>
-      <div class="card">
-        <h3>Add Member</h3>
-        <div class="row three">
-          <div><label>Name</label><input id="memberName" placeholder="Aarav" /></div>
-          <div><label>Avatar Emoji</label><input id="memberAvatar" value="🧳" /></div>
-          <div><label>Role</label><select id="memberRole"><option value="member">Member</option><option value="admin">Trip Admin</option></select></div>
-        </div>
-        <div style="margin-top:10px;"><label>Joined At (leave blank for now)</label><input id="memberJoinedAt" type="datetime-local" /></div>
-        <button style="margin-top:10px;" onclick="addMember()">Add Member</button>
-      </div>
-    </section>
-    <section id="tab-route" class="tab-panel hidden">
-      <div class="card">
-        <h3>Add Route Stop (or Insert at Position)</h3>
-        <div class="row two">
-          <div><label>Location Name</label><input id="stopLocation" placeholder="Jodhpur" /></div>
-          <div><label>Stop Type</label><select id="stopType"><option value="stop">Intermediate Stop</option><option value="origin">Origin</option><option value="destination">Destination</option></select></div>
-        </div>
-        <div class="row three" style="margin-top:10px;">
-          <div><label>Travel Mode to Next Stop</label><select id="stopTravelMode"><option value="">None (End / Last)</option><option value="car_cab">Car / Cab</option><option value="bus">Bus</option><option value="train">Train</option><option value="flight">Flight</option><option value="bike">Bike / Two-Wheeler</option><option value="walking">Walking</option></select></div>
-          <div><label>Insert At Order (optional)</label><input id="stopOrderInput" type="number" min="1" placeholder="Auto" /></div>
-          <div><label>Stay Duration</label><input id="stopDuration" placeholder="2 Nights" /></div>
-        </div>
-        <div style="margin-top:10px;"><label>Notes</label><input id="stopNotes" placeholder="Fort visit & dinner" /></div>
-        <button style="margin-top:10px;" onclick="addRouteStop()">Save Stop</button>
-      </div>
-      <div class="card"><h3>Shared Multi-Stop Itinerary</h3><div id="routeList"></div></div>
-    </section>
-    <section id="tab-expenses" class="tab-panel hidden">
-      <div class="card">
-        <h3>Payer-First Quick Equal Split</h3>
-        <p class="muted" style="margin-top:0;">Pick who paid, enter total amount, choose split participants, and update everyone's balance deterministically.</p>
-        <div class="row two">
-          <div><label>Expense Title</label><input id="quickTitle" placeholder="Highway Snacks" /></div>
-          <div><label>Total Amount</label><input id="quickAmount" type="number" step="0.01" placeholder="600" /></div>
-        </div>
-        <div class="row three" style="margin-top:10px;">
-          <div><label>Payer</label><select id="quickPayer"></select></div>
-          <div><label>Category</label><select id="quickCategory"><option value="food">Food</option><option value="stay">Stay</option><option value="transport">Transport</option><option value="activities">Activities</option><option value="shopping">Shopping</option><option value="other">Other</option></select></div>
-          <div><label>Payment Mode</label><select id="quickPayMode"><option value="online">Online (GPay/UPI)</option><option value="cash">Cash / Paper Money</option></select></div>
-        </div>
-        <div style="margin-top:10px;"><label>Split Among (tap to toggle)</label><div id="quickParticipants" class="checkbox-grid"></div></div>
-        <div class="row two" style="margin-top:10px;">
-          <div><label>Receipt Ref / UPI ID (optional)</label><input id="quickReceiptRef" placeholder="GPAY-12345" /></div>
-          <div><label>Receipt Image URL (optional)</label><input id="quickReceiptUrl" placeholder="https://..." /></div>
-        </div>
-        <div class="flex-between" style="margin-top:10px;">
-          <label class="chip-check"><input type="checkbox" id="quickFixed" /> Fixed / Upfront Cost</label>
-          <label class="chip-check"><input type="checkbox" id="quickOverride" /> Admin Override Join/Leave Window</label>
-          <button onclick="addQuickExpense()">Split & Record</button>
-        </div>
-      </div>
-      <div class="card"><h3>Expense Ledger & GPay-Style Receipts</h3><div id="expenseList"></div></div>
-    </section>
-    <section id="tab-settle" class="tab-panel hidden">
-      <div class="card"><h3>Live Net Balances</h3><div id="balancesList"></div></div>
-      <div class="card"><h3>Trip Cost Breakdown & Analytics</h3><div id="analyticsBox"></div></div>
-      <div class="card"><h3>Minimal Settlement Plan (Debt Simplification)</h3><div id="settlementList"></div></div>
-    </section>
-  </main>
-  <div class="toast" id="toast"></div>
-  <script src="./app.js"></script>
+  <main id="view"><div class="empty">Loading trip…</div></main>
+  <nav>
+    <button data-act="tab" data-tab="trip">🧭<br>Trip</button>
+    <button data-act="tab" data-tab="route">🗺️<br>Route</button>
+    <button data-act="tab" data-tab="expenses">💸<br>Expenses</button>
+    <button data-act="tab" data-tab="balances">⚖️<br>Balances</button>
+  </nav>
+  <div id="sheetWrap" hidden><div class="scrim" data-act="closeSheet"></div><div id="sheet"></div></div>
+  <div id="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="money.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+  <script src="ui-expenses.js"></script>
+  <script src="ui-route.js"></script>
 </body>
 </html>
